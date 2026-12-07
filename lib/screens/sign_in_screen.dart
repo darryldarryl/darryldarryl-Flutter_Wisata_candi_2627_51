@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_wisata_candi_2627_51/providers/auth_provider.dart';
+import 'package:flutter_wisata_candi_2627_51/screens/sign_up_screen.dart';
 import 'package:provider/provider.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -90,7 +91,14 @@ class _SignInScreenState extends State<SignInScreen> {
                   //todo 8 Sign Out
                   const SizedBox(height: 20),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SignUpScreen(),
+                        ),
+                      );
+                    },
                     child: const Text('Belum punya akun? Daftar di sini'),
                   ),
                 ],
