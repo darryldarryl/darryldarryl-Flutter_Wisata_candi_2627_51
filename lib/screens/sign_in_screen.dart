@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_wisata_candi_2627_51/providers/auth_provider.dart';
-import 'package:flutter_wisata_candi_2627_51/screens/sign_up_screen.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -24,18 +24,41 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
-  void _signIn() {
-    final name = _usernameController.text.trim();
+  Future<void> _signIn() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedUsername = prefs.getString('username') ?? '';
+    final savedPassword = prefs.getString('password') ?? '';
+    final enteredUsername = _usernameController.text.trim();
+    final enteredPassword = _passwordController.text.trim();
 
-    if (name.isEmpty) {
+    if (enteredUsername.isEmpty || enteredPassword.isEmpty) {
       setState(() {
-        _errorText = 'Nama pengguna wajib diisi';
+        _errorText = 'Nama pengguna dan kata sandi harus diisi.';
       });
       return;
     }
 
-    context.read<AuthProvider>().signIn(name);
-    Navigator.pop(context);
+    if (savedUsername.isEmpty || savedPassword.isEmpty) {
+      setState(() {
+        _errorText =
+            'Pengguna belum terdaftar. Silakan daftar terlebih dahulu.';
+      });
+      return;
+    }
+
+    if (enteredUsername == savedUsername && enteredPassword == savedPassword) {
+      setState(() {
+        _errorText = '';
+      });
+      await prefs.setBool('isSignedIn', true);
+      if (!mounted) return;
+      context.read<AuthProvider>().signIn(enteredUsername);
+      Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+    } else {
+      setState(() {
+        _errorText = 'Nama pengguna atau kata sandi salah.';
+      });
+    }
   }
 
   @override
@@ -92,12 +115,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   const SizedBox(height: 20),
                   TextButton(
                     onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const SignUpScreen(),
-                        ),
-                      );
+                      Navigator.pushNamed(context, '/signup');
                     },
                     child: const Text('Belum punya akun? Daftar di sini'),
                   ),

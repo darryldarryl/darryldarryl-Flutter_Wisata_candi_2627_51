@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthProvider extends ChangeNotifier {
   bool _isSignedIn = false;
@@ -6,6 +7,17 @@ class AuthProvider extends ChangeNotifier {
 
   bool get isSignedIn => _isSignedIn;
   String get username => _username;
+
+  AuthProvider() {
+    _loadAuthStatus();
+  }
+
+  Future<void> _loadAuthStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    _isSignedIn = prefs.getBool('isSignedIn') ?? false;
+    _username = prefs.getString('username') ?? '';
+    notifyListeners();
+  }
 
   void signIn(String username) {
     _isSignedIn = true;

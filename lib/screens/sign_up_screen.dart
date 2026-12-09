@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -15,7 +16,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   String _errorText = '';
   bool _obscurePassword = true;
 
-  void _signUp() {
+  Future<void> _signUp() async {
     final name = _namaController.text.trim();
     final username = _usernameController.text.trim();
     final password = _passwordController.text.trim();
@@ -27,7 +28,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         !password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
       setState(() {
         _errorText =
-            'Minimal 8 karakter,ada Huruf Kapital,ada huruf kecil,ada angka,dan ada karakter spesial';
+            'Minimal 8 karakter, ada Huruf Kapital, ada huruf kecil, ada angka, dan ada karakter spesial';
       });
       return;
     }
@@ -36,10 +37,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _errorText = '';
     });
 
-    print('Sign Up berhasil');
-    print('Nama: $name');
-    print('Username: $username');
-    print('Password: $password');
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('fullname', name);
+    await prefs.setString('username', username);
+    await prefs.setString('password', password);
+
+    if (!mounted) return;
+    Navigator.pushReplacementNamed(context, '/signin');
   }
 
   @override
@@ -107,7 +111,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   const SizedBox(height: 20),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/signin');
+                    },
                     child: const Text(
                       'Sudah punya akun? Silahkan Sign In disini',
                     ),
